@@ -149,11 +149,14 @@ terraform.tfvars は Git の管理外なので、手で元に戻す。Micro の�
 
 <!-- 発展1 まで進んだら書きます。API キーは書きません。 -->
 
-- 接続先と、使ったモデル：
-- API の仕様（認証・リクエストとレスポンスの形）：
-- API キーの渡し方：
+- 接続先と、使ったモデル：Google の Gemini API（接続先A）。モデルは gemini-3.5-flash-lite。Bedrock の代わりに、Lambda から直接 HTTPS で呼ぶ形に変えた
+- API の仕様（認証・リクエストとレスポンスの形）：認証は API キーを HTTP ヘッダーの `x-goog-api-key` に入れる。宛先は `https://generativelanguage.googleapis.com/v1beta/models/<モデル名>:generateContent` への POST で、本文は `contents`（role と parts の text）に会話を入れた JSON。履歴の assistant は、送るときだけ Gemini の role 名 `model` に変換した。答えは `candidates[0].content.parts[0].text`、トークン数は `usageMetadata` に入っている。生成の設定は `generationConfig`（maxOutputTokens 512、temperature 0.7、topP 0.9）で、Bedrock の設定と同じ値を引き継いだ
+- API キーの渡し方：キーはコードや Git には書かず、AWS CLI で Secrets Manager に保存した（Terraform の変数で渡すと state に平文で残るため）。Terraform はシークレットの ARN を Lambda の環境変数で渡し、実行ロールにはそのシークレットだけへの GetSecretValue を許可した。Lambda は実行時に boto3 でキーを読み、グローバル変数に保持して使い回す
 - 観測した失敗と、その原因・修正の根拠：
-- 動作の結果（Lambda のログなど）：
+  - コードの貼り付けで字下げが消えて SyntaxError になった。行番号を指定して字下げを戻し、`python3 -m py_compile` で確認して直した
+  - terraform plan で「No valid credential sources found」が出た。ターミナルが変わって一時的な認証情報がなかったためで、`aws configure export-credentials` で渡し直して解決した
+  - Gemini の回答が途中で切れた。ログの finishReason が MAX_TOKENS で、出力上限 512（Bedrock の設定の引き継ぎ）に当たっていた。Nova Lite は同じ質問に 386 トークンで完結したが、Gemini は見出し付きの長文を書くため 512 では足りなかった。モデルを変えると出力の長さの傾向も変わるので、上限も合わせて見直す必要がある
+- 動作の結果（Lambda のログなど）：画面から「柴犬の特徴を教えてください」と質問し、回答が返った。ログの `Using model:` は `gemini-3.5-flash-lite`。usageMetadata は入力 7 トークン・出力 508 トークン（合計 515）。所要時間は約 5.1 秒（初回実行で、初期化の約 0.3 秒を含む）。Nova Lite のときは入力 49・出力 386 トークンで約 2.9 秒だったので、入力トークンの数え方もモデルごとに違うことが分かった
 - 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
 
 ### 発展2 の記録
