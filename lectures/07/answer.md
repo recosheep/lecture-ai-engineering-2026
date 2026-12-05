@@ -157,7 +157,7 @@ terraform.tfvars は Git の管理外なので、手で元に戻す。Micro の�
   - terraform plan で「No valid credential sources found」が出た。ターミナルが変わって一時的な認証情報がなかったためで、`aws configure export-credentials` で渡し直して解決した
   - Gemini の回答が途中で切れた。ログの finishReason が MAX_TOKENS で、出力上限 512（Bedrock の設定の引き継ぎ）に当たっていた。Nova Lite は同じ質問に 386 トークンで完結したが、Gemini は見出し付きの長文を書くため 512 では足りなかった。モデルを変えると出力の長さの傾向も変わるので、上限も合わせて見直す必要がある
 - 動作の結果（Lambda のログなど）：画面から「柴犬の特徴を教えてください」と質問し、回答が返った。ログの `Using model:` は `gemini-3.5-flash-lite`。usageMetadata は入力 7 トークン・出力 508 トークン（合計 515）。所要時間は約 5.1 秒（初回実行で、初期化の約 0.3 秒を含む）。Nova Lite のときは入力 49・出力 386 トークンで約 2.9 秒だったので、入力トークンの数え方もモデルごとに違うことが分かった
-- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
+- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：`git restore` で index.py と lambda.tf を戻し、terraform.tfvars の model_id を `us.amazon.nova-lite-v1:0` に書き直した。plan の最後の行は「Plan: 0 to add, 1 to change, 1 to destroy.」で、Secrets Manager の権限が外れることと Lambda の更新（source_code_hash・環境変数）だけだった。apply のあと画面から質問して回答が返り、ログの `Using model:` は `us.amazon.nova-lite-v1:0` だった。なお、戻した後の Nova Lite の回答は柴犬を「しぶいぬ」と誤読していた（Gemini は「しばけん／しばいぬ」と正しく書いていた）。Secrets Manager のシークレットは残してあり、最後の片付けで削除する
 
 ### 発展2 の記録
 
