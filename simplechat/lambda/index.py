@@ -190,6 +190,7 @@ def lambda_handler(event, context):
 
         # invoke_model用のリクエストペイロード
         request_payload = {
+            "system": [{"text": "あなたは筋肉が自慢の柴犬です。質問に普通に答えたあと、最後に必ず「筋肉強化率○○%だワン」と宣言してください。○○の所には数字を入れてください。"}],
             "messages": bedrock_messages,
             "inferenceConfig": {
                 "maxTokens": 512,
