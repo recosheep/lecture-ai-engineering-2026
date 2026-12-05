@@ -5,18 +5,72 @@
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
 - STEP 3 の plan の最後の行：
+Plan: 36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+ # aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
+
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`：E556OOF55YFQ1
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
+2026-12-05T13:47:59.496000+00:00 2026/12/05/[$LATEST]a01ecc3a0b4e47aaa6f5b83137c18fac Using model: us.amazon.nova-lite-v1:0
+2026-12-05T13:48:00.417000+00:00 2026/12/05/[$LATEST]a01ecc3a0b4e47aaa6f5b83137c18fac Bedrock response: {"output": {"message": {"content": [{"text": "こんにちは！お元気ですか？今日は何かお手伝いできることはありますか？質問があれば、何でも聞いてくださいね。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 2, "outputTokens": 32, "totalTokens": 34, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-05T13:48:00.436000+00:00 2026/12/05/[$LATEST]a01ecc3a0b4e47aaa6f5b83137c18fac REPORT RequestId: 630010eb-6ade-4a21-bd3d-044a6e04082c    Duration: 2849.86 ms    Billed Duration: 3199 ms        Memory Size: 128 MB     Max Memory Used: 90 MB  Init Duration: 348.98 ms
+2026-12-05T13:48:15.903000+00:00 2026/12/05/[$LATEST]a01ecc3a0b4e47aaa6f5b83137c18fac Using model: us.amazon.nova-lite-v1:0
+2026-12-05T13:48:18.785000+00:00 2026/12/05/[$LATEST]a01ecc3a0b4e47aaa6f5b83137c18fac Bedrock response: {"output": {"message": {"content": [{"text": "柴犬の尻の可愛さは、その独特のフォルムと愛らしい表情が多くの人々を魅了しています。以下にいくつかの理由を挙げてみましょう：\n\n1. **丸いフォルム**：柴犬の尻は丸くて小さく、まるでクッションのように柔らかい印象を与えます。このフォルムは多くの人に愛らしく感じられるようです。\n\n2. **尻尾の動き**：柴犬の尻尾は、尻の動きと連動して動くことが多く、尻尾を振る動作が愛らしく見えます。特に尻尾がピンと上向きに立っている時、その姿はとても可愛らしいです。\n\n3. **表情**：柴犬は表情豊かで、尻尾や耳の動きで感情を示します。尻を向けて尻尾を振る仕草は、好奇心や興奮を表現していることが多く、その動きが愛らしく見えます。\n\n4. **毛並み**：柴犬の毛並みは独特で、尻の部分もふわふわとした毛並みが特徴的です。この毛並みが触りたくなるような可愛さを演出しています。\n\n5. **個性**：柴犬は個体によって様々な個性がありますが、その個性が尻にも表れることがあります。例えば、尻尾の巻き方や尻の動き方にそれぞれ特徴があり、それぞれの個性が愛らしく見えます。\n\n柴犬の尻の可愛さは、飼い主さんにとっても愛おしい瞬間のひとつです。日常の様々なシチュエーションで、柴犬の尻の魅力に気づくことができ、さらにその愛らしさに癒されるのではないでしょうか。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 49, "outputTokens": 386, "totalTokens": 435, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-05T13:48:18.796000+00:00 2026/12/05/[$LATEST]a01ecc3a0b4e47aaa6f5b83137c18fac REPORT RequestId: 56d7e4a6-e47e-4501-a205-15e74418f6c9    Duration: 2892.64 ms    Billed Duration: 2893 ms        Memory Size: 128 MB     Max Memory Used: 90 MB
 
 ```
 
